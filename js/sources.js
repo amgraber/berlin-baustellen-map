@@ -40,6 +40,14 @@ export function parseDate(value, time) {
   return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
 
+// Like parseDate, but an end date without a time includes that whole day.
+export function parseEnd(value, time) {
+  const d = parseDate(value, time);
+  const hasTime = /\d:\d{2}/.test(`${value ?? ''} ${time ?? ''}`);
+  if (d && !hasTime) d.setHours(23, 59, 0, 0);
+  return d;
+}
+
 export function categorize({ kind = '', restriction = '', reason = '' }) {
   // Drop negations like "keine Sperrung" / "keine Fahrbahn-Einschränkung" first.
   const text = `${kind} ${restriction} ${reason}`.toLowerCase().replace(/keine [\wäöüß-]+/g, '');
@@ -67,7 +75,7 @@ export function normalizeViz(feature) {
     lanes: Number.isFinite(p.total_lanes) ? { closed: p.closed_lanes, total: p.total_lanes } : null,
     direction: p.direction ?? '',
     start: parseDate(p.validity?.from),
-    end: parseDate(p.validity?.to),
+    end: parseEnd(p.validity?.to),
     updated: p.tstore ? new Date(p.tstore) : null,
     geometry: feature.geometry,
   };
@@ -90,7 +98,7 @@ export function normalizeTic(feature) {
     lanes: null,
     direction: p.direction ?? '',
     start: parseDate(p.validity?.from),
-    end: parseDate(p.validity?.to),
+    end: parseEnd(p.validity?.to),
     updated: p.tstore ? new Date(p.tstore) : null,
     geometry: feature.geometry,
   };
@@ -121,7 +129,7 @@ export function normalizePlanb(feature) {
     direction: '',
     // tat_* = actual dates, when reported; dat_* = permitted/planned dates.
     start: parseDate(p.tat_beg, p.tat_beg_uhr) ?? parseDate(p.dat_beginn, p.uhr_beginn),
-    end: parseDate(p.tat_ende, p.tat_end_uhr) ?? parseDate(p.dat_ende, p.uhr_ende),
+    end: parseEnd(p.tat_ende, p.tat_end_uhr) ?? parseEnd(p.dat_ende, p.uhr_ende),
     updated: null,
     geometry: feature.geometry,
   };
