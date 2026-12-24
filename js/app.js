@@ -98,7 +98,9 @@ function translateLinkHtml(text) {
 
 function fmtDate(d) {
   if (!d) return t('unknown');
-  const dateOnly = d.getHours() === 0 && d.getMinutes() === 0;
+  // 00:00 and 23:59 stand for the start and end of a day, so show only the date.
+  const time = d.getHours() * 60 + d.getMinutes();
+  const dateOnly = time === 0 || time === 23 * 60 + 59;
   return new Intl.DateTimeFormat(locale(), {
     day: 'numeric', month: 'short', year: 'numeric',
     ...(dateOnly ? {} : { hour: '2-digit', minute: '2-digit' }),
