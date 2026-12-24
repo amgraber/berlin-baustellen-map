@@ -48,12 +48,9 @@ export function anchorOf(geometry) {
   return [(Math.min(...lngs) + Math.max(...lngs)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
 }
 
-// Distance from `origin` to the nearest vertex of `geometry`. Good enough for
-// street-scale closures; long lines are densely sampled in the source data.
+// Distance from `origin` to the nearest point of `geometry`, 0 inside a polygon.
 export function distanceToGeometryM(origin, geometry) {
-  let best = Infinity;
-  for (const p of allPositions(geometry)) best = Math.min(best, haversineM(origin, p));
-  return best;
+  return geometryDistanceM({ type: 'Point', coordinates: origin }, geometry);
 }
 
 // Bounding box around a point, as [minLat, minLng, maxLat, maxLng].
