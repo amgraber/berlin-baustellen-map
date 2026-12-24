@@ -75,6 +75,16 @@ test('normalizePlanb builds location text and prefers actual dates', () => {
   assert.equal(item.category, 'partial');
 });
 
+test('distanceToGeometryM measures to the line, not to its corners', () => {
+  // A 1.3 km street with only its two ends recorded, seen from the middle, 22 m away.
+  const street = { type: 'LineString', coordinates: [[13.40, 52.50], [13.42, 52.50]] };
+  const d = distanceToGeometryM([13.41, 52.5002], street);
+  assert.ok(d > 20 && d < 25, `got ${d}`);
+  const site = { type: 'Polygon', coordinates: [[[13.40, 52.50], [13.42, 52.50], [13.42, 52.51], [13.40, 52.51], [13.40, 52.50]]] };
+  assert.equal(distanceToGeometryM([13.41, 52.505], site), 0);
+  assert.equal(distanceToGeometryM([13.41, 52.505], null), Infinity);
+});
+
 test('geo helpers', () => {
   // ~111 m per 0.001° latitude
   assert.ok(Math.abs(haversineM([13.4, 52.5], [13.4, 52.501]) - 111) < 1);
