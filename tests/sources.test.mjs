@@ -1,7 +1,7 @@
 // Run with: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDate, categorize, normalizeViz, normalizeTic, normalizePlanb } from '../js/sources.js';
+import { parseDate, parseEnd, categorize, normalizeViz, normalizeTic, normalizePlanb } from '../js/sources.js';
 import { distanceToGeometryM, anchorOf, haversineM } from '../js/geo.js';
 
 test('parseDate handles all source formats', () => {
@@ -11,6 +11,14 @@ test('parseDate handles all source formats', () => {
   assert.deepEqual(parseDate('01.03.2022', '07:30'), new Date(2022, 2, 1, 7, 30));
   assert.equal(parseDate(''), null);
   assert.equal(parseDate(null), null);
+});
+
+test('parseEnd: a date without a time lasts until the end of that day', () => {
+  assert.deepEqual(parseEnd('24.12.2026'), new Date(2026, 11, 24, 23, 59));
+  assert.deepEqual(parseEnd('2026-12-24'), new Date(2026, 11, 24, 23, 59));
+  assert.deepEqual(parseEnd('24.12.2026', '15:00'), new Date(2026, 11, 24, 15, 0));
+  assert.deepEqual(parseEnd('2026-12-24T17:00'), new Date(2026, 11, 24, 17, 0));
+  assert.equal(parseEnd(''), null);
 });
 
 test('categorize maps German labels to pin categories', () => {
@@ -71,7 +79,7 @@ test('normalizePlanb builds location text and prefers actual dates', () => {
   assert.equal(item.street, 'Unter den Linden (Mitte)');
   assert.equal(item.section, 'Höhe Charlottenstraße');
   assert.deepEqual(item.start, new Date(2022, 2, 5));
-  assert.deepEqual(item.end, new Date(2026, 11, 19));
+  assert.deepEqual(item.end, new Date(2026, 11, 19, 23, 59));
   assert.equal(item.category, 'partial');
 });
 
